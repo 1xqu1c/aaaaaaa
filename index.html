@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="charcoal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Timer 50/10</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme=charcoal]{--bg:#342B22;--card:#514C34;--inner:#342B22;--fg:#ECE1C9;--accent:#CFA96F;--on:#342B22;--c0:#9F9A60;--c1:#E6D7C4;--c2:#CFA96F;--c3:#A05432;--c4:#8D5B30;--tom:#A05432;--leaf:#9F9A60}
+[data-theme=olive]{--bg:#514C34;--card:#342B22;--inner:#514C34;--fg:#ECE1C9;--accent:#9F9A60;--on:#342B22;--c0:#CFA96F;--c1:#E6D7C4;--c2:#9F9A60;--c3:#A05432;--c4:#8D5B30;--tom:#A05432;--leaf:#9F9A60}
+[data-theme=mocha]{--bg:#1E1D1D;--card:#5A4D41;--inner:#1E1D1D;--fg:#ECE1C9;--accent:#E6D7C4;--on:#1E1D1D;--c0:#E6D7C4;--c1:#9F9A60;--c2:#867C70;--c3:#7E6957;--c4:#ECE1C9;--tom:#A05432;--leaf:#9F9A60}
+[data-theme=latte]{--bg:#867C70;--card:#ECE1C9;--inner:#E6D7C4;--fg:#1E1D1D;--accent:#5A4D41;--on:#ECE1C9;--c0:#5A4D41;--c1:#867C70;--c2:#9F9A60;--c3:#7E6957;--c4:#303031;--tom:#A05432;--leaf:#5A4D41}
+[data-theme=birch]{--bg:#E6D7C4;--card:#ECE1C9;--inner:#E6D7C4;--fg:#342B22;--accent:#A05432;--on:#ECE1C9;--c0:#514C34;--c1:#A05432;--c2:#9F9A60;--c3:#793B2B;--c4:#8D5B30;--tom:#A05432;--leaf:#514C34}
+[data-theme=pollen]{--bg:#CFA96F;--card:#ECE1C9;--inner:#E6D7C4;--fg:#342B22;--accent:#793B2B;--on:#ECE1C9;--c0:#514C34;--c1:#A05432;--c2:#9F9A60;--c3:#793B2B;--c4:#8D5B30;--tom:#A05432;--leaf:#514C34}
+:root{--mono:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;--dim:color-mix(in srgb,var(--fg) 62%,var(--card));--track:color-mix(in srgb,var(--fg) 16%,var(--card));--line:color-mix(in srgb,var(--fg) 22%,transparent)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--mono);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{max-width:1120px;margin:0 auto;padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top .l,.top .r{display:flex;align-items:center;gap:14px}
+.tom{display:block}
+#preset{background:transparent;border:0;font-weight:700;font-size:.95rem;cursor:pointer;padding:4px 2px}#preset option{background:var(--card);color:var(--fg)}
+.sws{display:flex;gap:8px}.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}.sw[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:2px}
+.top .txt{color:var(--dim);font-size:.85rem;font-weight:700}.top .txt:hover{color:var(--fg)}
+.sheet{max-width:1120px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;grid-template-areas:"timer today" "stats stats" "week log";align-items:start}
+.card{background:var(--card);border-radius:12px;padding:clamp(18px,2.4vw,26px)}
+.timer{grid-area:timer;display:flex;flex-direction:column;align-items:center;gap:16px}.today{grid-area:today}.stats{grid-area:stats}.week{grid-area:week}.log{grid-area:log}
+.ttl{color:var(--accent);font-weight:700;font-size:.85rem;margin-bottom:14px}
+.subj{width:100%;text-align:center;background:var(--inner);border:2px solid var(--accent);border-radius:6px;padding:12px;font-weight:700;font-size:1rem}
+.chips{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center}
+.chip{color:var(--dim);font-weight:700;font-size:.85rem;padding:2px 0}.chip[aria-pressed=true]{color:var(--fg);border-bottom:2px solid var(--accent)}
+.cycle{color:var(--accent);font-weight:700;font-size:.9rem}
+.dial{position:relative;width:min(100%,300px);aspect-ratio:1}.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:15}.track{stroke:var(--track)}.prog{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:816.8;transition:stroke-dashoffset .3s linear}
+.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#time{font-size:clamp(3.6rem,13vw,5rem);font-weight:600;line-height:1;white-space:nowrap}#time.wide{font-size:clamp(2.8rem,10vw,4rem)}
+#time .dg{display:inline-block;width:.62em;text-align:center}#time .co{display:inline-block;width:.3em;text-align:center}
+.controls{display:flex;gap:10px}
+.go{background:var(--accent);color:var(--on);font-weight:700;padding:11px 24px;border-radius:8px}
+.sec{background:var(--inner);color:var(--dim);font-weight:700;padding:11px 20px;border-radius:8px}.sec:hover{color:var(--fg)}
+#hours{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.hr{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:flex}
+.hr.full{background:var(--c);border-color:var(--c)}.hr.cur{border-color:var(--accent);background:conic-gradient(var(--c) var(--p),transparent 0)}
+.hr.cur::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);margin:auto}
+.gb{width:24px;height:24px;border-radius:50%;color:var(--dim);font-weight:700;background:var(--inner)}.gb:hover{color:var(--fg)}
+.pbar,.trk{position:relative;overflow:hidden;background:var(--track);border-radius:4px}.pbar{height:9px}.pbar i{position:absolute;top:0;bottom:0}
+.cap{display:flex;justify-content:space-between;color:var(--dim);font-size:.75rem;margin:8px 0 22px}.cap b{color:var(--fg)}
+.sub{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;margin:0 0 14px;font-size:.85rem}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.sub em{font-style:normal;color:var(--dim);font-size:.78rem}
+.sub .trk{grid-column:1/-1;height:6px}.trk b{display:block;height:100%;border-radius:4px}
+.note{color:var(--dim);font-size:.8rem}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sc{background:var(--inner);border-radius:8px;padding:14px}.sc b{display:block;font-size:1.15rem;font-weight:700}.sc span{color:var(--dim);font-size:.72rem}
+.plot{position:relative;height:170px;display:flex;align-items:flex-end;gap:12px;padding:0 6px;border-bottom:1px solid var(--line)}
+.b7{flex:1;display:flex;flex-direction:column-reverse}.b7 i{display:block}
+.goalline{position:absolute;left:0;right:0;border-top:2px dashed var(--line);pointer-events:none}
+.days{display:flex;gap:12px;padding:6px 6px 0}.days div{flex:1;text-align:center;color:var(--dim);font-size:.7rem;line-height:1.3}.days span{display:block}.days .v{color:var(--fg);font-weight:700;white-space:nowrap}.days .now span:last-child{color:var(--fg);font-weight:700}
+ul{list-style:none;padding:0;max-height:260px;overflow:auto}
+li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--inner);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:.85rem}li time,li em{color:var(--dim);font-style:normal}li b{font-weight:700}
+dialog{background:var(--card);color:var(--fg);border:0;border-radius:12px;padding:0;width:min(92vw,460px);margin:auto}dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:26px}.dlg h2{font-size:1.2rem}.dlg h3{color:var(--accent);font-size:.85rem;margin:20px 0 6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0;font-size:.88rem}.row.col{flex-direction:column;align-items:stretch;gap:6px}
+.row input[type=number],.row input[type=text],textarea{background:var(--inner);border:2px solid var(--line);border-radius:6px;padding:6px 9px;width:100%}.row input[type=number]{width:88px;text-align:right}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;height:72px;resize:vertical;margin-top:6px}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.mini{display:flex;gap:10px;margin-top:6px}.mini button{background:var(--inner);padding:7px 14px;border-radius:6px;font-weight:700;font-size:.8rem}
+.btns{display:flex;justify-content:space-between;margin-top:22px;align-items:center}.btns .danger{color:var(--dim);font-size:.82rem;text-decoration:underline}
+.btns .done{background:var(--accent);color:var(--on);padding:9px 28px;border-radius:8px;font-weight:700}
+@media(max-width:860px){.sheet{grid-template-columns:1fr;grid-template-areas:"timer" "today" "stats" "week" "log"}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="l">
+    <span id="icon"></span>
+    <select id="preset" aria-label="Focus and break minutes"></select>
+  </div>
+  <div class="r"><span class="sws" id="swatches"></span><button class="txt" id="openSettings">Settings</button></div>
+</header>
+<main class="sheet">
+  <section class="card timer">
+    <input class="subj" id="subjectInput" placeholder="Add a subject" maxlength="16" autocomplete="off" aria-label="Subject">
+    <div class="chips" id="chips"></div>
+    <p class="cycle" id="cycleText"></p>
+    <div class="dial">
+      <svg viewBox="0 0 300 300" aria-hidden="true"><circle class="track" cx="150" cy="150" r="130"/><circle class="prog" id="ring" cx="150" cy="150" r="130"/></svg>
+      <div class="mid"><div id="time" role="timer">50:00</div></div>
+    </div>
+    <div class="controls"><button class="go" id="goBtn">Start</button><button class="sec" id="skipBtn">Skip</button><button class="sec" id="resetBtn">Reset</button></div>
+  </section>
+
+  <section class="card today">
+    <h2 class="ttl" id="todayTitle">Today</h2>
+    <div id="hours" aria-label="Hours of focus completed today"></div>
+    <div class="pbar" id="pbar"></div>
+    <div class="cap"><span id="capL"></span><span id="capR"></span></div>
+    <h2 class="ttl">Today by subject</h2>
+    <div id="bySubject"></div>
+  </section>
+
+  <section class="card stats">
+    <h2 class="ttl">Statistics</h2>
+    <div class="cards">
+      <div class="sc"><b id="sTotal">0m</b><span>total</span></div>
+      <div class="sc"><b id="sDays">0</b><span>active days</span></div>
+      <div class="sc"><b id="sAvg">0m</b><span>avg per day</span></div>
+      <div class="sc"><b id="sBest">0m</b><span>best day</span></div>
+    </div>
+  </section>
+
+  <section class="card week">
+    <h2 class="ttl">7 days</h2>
+    <div class="plot" id="plot"></div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="card log">
+    <h2 class="ttl">Today's log</h2>
+    <ul id="logList"></ul>
+  </section>
+</main>
+
+<dialog id="dlg"><div class="dlg">
+  <h2>Settings</h2>
+  <h3>Lengths</h3>
+  <label class="row">Focus (minutes)<input type="number" id="focus" min="1" max="180" step="1"></label>
+  <label class="row">Break (minutes)<input type="number" id="short" min="1" max="60" step="1"></label>
+  <h3>Daily goal</h3>
+  <label class="row">Study hours per day<input type="number" id="goal" min="0.5" max="16" step="0.5"></label>
+  <h3>Subjects</h3>
+  <label class="row col">Separate with commas<input type="text" id="subjects" placeholder="e.g. Math, Reading" maxlength="120" autocomplete="off"></label>
+  <h3>Behavior</h3>
+  <label class="row">Start breaks automatically<input type="checkbox" id="autoBreak"></label>
+  <label class="row">Start focus automatically<input type="checkbox" id="autoFocus"></label>
+  <label class="row">Play a sound when time is up<input type="checkbox" id="sound"></label>
+  <h3>Data</h3>
+  <textarea id="dataBox" spellcheck="false" placeholder="Export fills this box. Paste saved data here to import."></textarea>
+  <div class="mini"><button id="exportBtn">Export</button><button id="importBtn">Import</button></div>
+  <div class="btns"><button class="danger" id="clearBtn">Clear statistics</button><button class="done" id="closeDlg">Done</button></div>
+</div></dialog>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const DEF = {focus:50, short:10, goal:6, autoBreak:true, autoFocus:false, sound:true, subjects:[]};
+const LIM = {focus:[1,180], short:[1,60], goal:[0.5,16]};
+const PRESETS = ['25/5','45/10','50/10','90/15'];
+const LABEL = {focus:'Focus', short:'Break'};
+const C = 816.8;
+const NOSUB = 'No subject';
+const THEMES = [
+  {id:'charcoal', name:'Charcoal', a:'#342B22', b:'#CFA96F'},
+  {id:'olive', name:'Olive', a:'#514C34', b:'#9F9A60'},
+  {id:'mocha', name:'Mocha', a:'#5A4D41', b:'#E6D7C4'},
+  {id:'birch', name:'Birch', a:'#ECE1C9', b:'#A05432'},
+  {id:'pollen', name:'Pollen', a:'#CFA96F', b:'#793B2B'},
+  {id:'latte', name:'Latte', a:'#867C70', b:'#5A4D41'}
+];
+const ICONS = {
+  charcoal: {p:{a:'#867C70', b:'#CFA96F', c:'#A05432'}, g:['aa......aa','aaa....aaa','aaaaaaaaaa','aaaaaaaaaa','aabaaaabaa','aaaaccaaaa','aaaaaaaaaa','.aaaaaaaa.']},
+  olive: {p:{a:'#9F9A60', b:'#A05432', c:'#ECE1C9', d:'#ECE1C9'}, g:['...d....','..aaaa..','.acaaaa.','aaaabbaa','aaabbbba','aaaabbaa','.aaaaaa.','..aaaa..']},
+  mocha: {p:{a:'#E6D7C4', b:'#7E6957', c:'#867C70'}, g:['..c..c....','.c..c.....','aaaaaaaa..','abbbbbbaaa','aaaaaaaa.a','aaaaaaaaaa','.aaaaaa...']},
+  birch: {p:{a:'#A05432'}, g:['..aa.aa..','..aa.aa..','aa.....aa','aa..a..aa','...aaa...','..aaaaa..','..aaaaa..','...aaa...']},
+  pollen: {p:{a:'#342B22', b:'#ECE1C9', c:'#ECE1C9'}, g:['..cc.cc...','..cc.cc...','.aabaabaa.','aaabaabaaa','.aabaabaa.']},
+  latte: {p:{a:'#303031', b:'#ECE1C9', d:'#7E6957', e:'#5A4D41'}, g:['abbbbbbba','abbbbbbba','addddddda','addddddda','.aeeeeea.','.aeeeeea.','..aaaaa..']}
+};
+function iconSvg(id){
+  const {p, g} = ICONS[id]; let r = '';
+  g.forEach((row, y) => {
+    let x = 0;
+    while(x < row.length){
+      const ch = row[x]; if(ch === '.'){ x++; continue; }
+      let e = x; while(e < row.length && row[e] === ch) e++;
+      r += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${p[ch]}"/>`; x = e;
+    }
+  });
+  return `<svg class="tom" viewBox="0 0 ${g[0].length} ${g.length}" width="${g[0].length * 3}" height="${g.length * 3}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const normTheme = v => v === 'light' ? 'birch' : (THEMES.some(t => t.id === v) ? v : 'charcoal');
+const store = {
+  get(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let settings = {...DEF, ...store.get('pomo3.settings', {})};
+if(!Array.isArray(settings.subjects)) settings.subjects = [];
+if(!store.get('pomo3.nodefaults', false)){
+  settings.subjects = settings.subjects.filter(n => !['SLJ','MAT','ANJ','Moodle'].includes(n));
+  store.set('pomo3.settings', settings); store.set('pomo3.nodefaults', true);
+}
+let log = store.get('pomo3.log', {});
+let colors = store.get('pomo3.colors', {});
+let theme = normTheme(store.get('pomo3.theme', 'charcoal'));
+let subject = store.get('pomo3.subject', '');
+if(!settings.subjects.includes(subject)) subject = '';
+let mode = 'focus', running = false, endAt = 0, remaining = settings.focus * 60, ac, lastDay = '';
+
+const len = m => settings[m] * 60;
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dayAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const dur = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? `${h}h ${pad(m % 60)}m` : `${m}m`; };
+const S = es => es.reduce((a, e) => a + e.m, 0);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colorOf = n => { if(!(n in colors)){ colors[n] = Object.keys(colors).length % 5; store.set('pomo3.colors', colors); } return `var(--c${colors[n]})`; };
+const byName = es => { const o = {}; es.forEach(e => o[e.s] = (o[e.s] || 0) + e.m); return o; };
+const todayEnts = () => log[key(new Date())] || [];
+
+function addLog(sec, full){
+  const k = key(new Date());
+  (log[k] = log[k] || []).push({s: subject || NOSUB, m: Math.round(sec), t: Date.now(), f: full ? 1 : 0});
+  store.set('pomo3.log', log);
+  if(subject && !settings.subjects.includes(subject)){ settings.subjects.push(subject); store.set('pomo3.settings', settings); $('#subjects').value = settings.subjects.join(', '); }
+}
+
+/* ---------- timer ---------- */
+function tick(){
+  if(key(new Date()) !== lastDay) renderStats();
+  if(!running) return;
+  remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  renderTime();
+  if(remaining <= 0) complete();
+}
+function start(){
+  if(running) return;
+  try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  endAt = Date.now() + remaining * 1000; running = true; render();
+}
+function pause(){ tick(); running = false; render(); }
+function setMode(m, auto){ mode = m; remaining = len(m); running = false; render(); if(auto) start(); }
+function complete(){
+  running = false; beep();
+  if(mode === 'focus'){
+    addLog(len('focus'), true); renderStats();
+    setMode('short', settings.autoBreak);
+  } else setMode('focus', settings.autoFocus);
+}
+function skip(){
+  tick();
+  if(mode === 'focus'){
+    const el = len('focus') - remaining;
+    if(el >= 60){ addLog(el, false); renderStats(); }
+    setMode('short');
+  } else setMode('focus');
+}
+function beep(){
+  if(!settings.sound || !ac) return;
+  try{
+    const t = ac.currentTime;
+    [0, .22, .44].forEach((o, i) => {
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.frequency.value = i === 2 ? 880 : 660;
+      g.gain.setValueAtTime(.0001, t + o);
+      g.gain.exponentialRampToValueAtTime(.25, t + o + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + o + .2);
+      osc.connect(g).connect(ac.destination); osc.start(t + o); osc.stop(t + o + .22);
+    });
+  }catch(e){}
+}
+
+/* ---------- render ---------- */
+function renderTime(){
+  const t = `${pad(Math.floor(remaining / 60))}:${pad(remaining % 60)}`;
+  const tm = $('#time');
+  tm.innerHTML = [...t].map(c => c === ':' ? '<span class="co">:</span>' : `<span class="dg">${c}</span>`).join('');
+  tm.setAttribute('aria-label', t); tm.classList.toggle('wide', t.length > 5);
+  $('#ring').style.strokeDashoffset = C * (remaining / len(mode));
+  document.title = running ? `${t} · ${LABEL[mode]}` : `Study Timer ${settings.focus}/${settings.short}`;
+}
+function renderPreset(){
+  const cur = `${settings.focus}/${settings.short}`, list = PRESETS.includes(cur) ? PRESETS : [...PRESETS, cur];
+  $('#preset').innerHTML = list.map(p => `<option value="${p}"${p === cur ? ' selected' : ''}>${p}</option>`).join('');
+}
+function render(){
+  $('#chips').innerHTML = settings.subjects.map(n => `<button class="chip" data-s="${esc(n)}" aria-pressed="${n === subject}">${esc(n)}</button>`).join('');
+  if(document.activeElement !== $('#subjectInput')) $('#subjectInput').value = subject;
+  const sessions = todayEnts().filter(e => e.f).length, blocks = Math.max(1, Math.ceil(settings.goal * 60 / settings.focus));
+  $('#cycleText').textContent = mode === 'focus' ? `Focus · block ${sessions + 1} of ${blocks}` : LABEL[mode];
+  $('#goBtn').textContent = running ? 'Pause' : (remaining < len(mode) ? 'Resume' : 'Start');
+  renderPreset(); renderTime();
+}
+function renderStats(){
+  lastDay = key(new Date());
+  const ents = todayEnts(), sec = S(ents), goalSec = settings.goal * 3600;
+  $('#todayTitle').textContent = `Today's ${+settings.goal} hours`;
+
+  let acc = 0;
+  const segs = ents.map(e => { const g = {a: acc, b: acc + e.m, s: e.s}; acc += e.m; return g; });
+  const n = Math.ceil(settings.goal - 1e-9); let cur = false, html = '';
+  for(let i = 0; i < n; i++){
+    const from = i * 3600, span = Math.min(1, settings.goal - i) * 3600;
+    const p = Math.max(0, Math.min(span, sec - from)) / span, ov = {};
+    segs.forEach(g => { const o = Math.min(g.b, from + span) - Math.max(g.a, from); if(o > 0) ov[g.s] = (ov[g.s] || 0) + o; });
+    const dom = Object.keys(ov).sort((a, b) => ov[b] - ov[a])[0];
+    let cls = ''; if(p >= .999) cls = 'full'; else if(!cur){ cur = true; cls = 'cur'; }
+    html += `<span class="hr ${cls}" style="--c:${dom ? colorOf(dom) : 'var(--accent)'};--p:${p * 100}%"></span>`;
+  }
+  $('#hours').innerHTML = html + '<button class="gb" data-d="-1" aria-label="Fewer hours">−</button><button class="gb" data-d="1" aria-label="More hours">+</button>';
+  $('#pbar').innerHTML = segs.map(g => `<i style="left:${g.a / goalSec * 100}%;width:${(g.b - g.a) / goalSec * 100}%;background:${colorOf(g.s)}"></i>`).join('');
+  $('#capL').innerHTML = `Focus <b>${dur(sec)}</b> of ${dur(goalSec)}`;
+  $('#capR').textContent = sec >= goalSec ? 'Goal reached' : `${dur(goalSec - sec)} left`;
+
+  const by = byName(ents), names = Object.keys(by).sort((a, b) => by[b] - by[a]);
+  $('#bySubject').innerHTML = names.length ? names.map(s => `<div class="sub"><span class="dot" style="background:${colorOf(s)}"></span><span>${esc(s)}</span><em>${dur(by[s])}</em><div class="trk"><b style="width:${by[s] / sec * 100}%;background:${colorOf(s)}"></b></div></div>`).join('') : '<p class="note">Nothing logged yet.</p>';
+
+  $('#logList').innerHTML = ents.length ? ents.slice().reverse().map(e => `<li><span class="dot" style="background:${colorOf(e.s)}"></span><span><time>${new Date(e.t).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12:false})}</time> ${esc(e.s)}</span><b>${dur(e.m)}</b></li>`).join('') : '<p class="note">No sessions yet.</p>';
+
+  const days = Object.values(log).map(S).filter(s => s >= 60), total = days.reduce((a, b) => a + b, 0);
+  $('#sTotal').textContent = dur(total);
+  $('#sDays').textContent = days.length;
+  $('#sAvg').textContent = days.length ? dur(total / days.length) : '0m';
+  $('#sBest').textContent = dur(Math.max(0, ...days));
+
+  const week = Array.from({length: 7}, (_, k) => dayAgo(6 - k)), wd = week.map(d => log[key(d)] || []), totals = wd.map(S);
+  const max = Math.max(goalSec, ...totals, 3600);
+  $('#plot').innerHTML = `<div class="goalline" style="bottom:${goalSec / max * 100}%"></div>` + wd.map((es, k) => {
+    const b = byName(es);
+    return `<div class="b7" style="height:${totals[k] / max * 100}%">${Object.keys(b).map(s => `<i style="height:${b[s] / totals[k] * 100}%;background:${colorOf(s)}"></i>`).join('')}</div>`;
+  }).join('');
+  $('#days').innerHTML = week.map((d, k) => `<div class="${k === 6 ? 'now' : ''}"><span class="v">${totals[k] >= 60 ? dur(totals[k]) : '–'}</span><span>${d.toLocaleDateString(undefined, {weekday:'short'})}</span></div>`).join('');
+}
+function applyTheme(){
+  document.documentElement.dataset.theme = theme;
+  $('#icon').innerHTML = iconSvg(theme);
+  $('#swatches').innerHTML = THEMES.map(t => `<button class="sw" data-t="${t.id}" title="${t.name}" aria-label="${t.name} theme" aria-pressed="${t.id === theme}" style="background:linear-gradient(135deg,${t.a} 50%,${t.b} 50%)"></button>`).join('');
+}
+
+/* ---------- settings ---------- */
+function changeGoal(d){
+  settings.goal = Math.min(LIM.goal[1], Math.max(LIM.goal[0], settings.goal + d));
+  $('#goal').value = settings.goal; store.set('pomo3.settings', settings); render(); renderStats();
+}
+Object.keys(LIM).forEach(k => {
+  const el = $('#' + k); el.value = settings[k];
+  el.addEventListener('input', () => {
+    let v = parseFloat(el.value); if(isNaN(v)) return;
+    v = Math.min(LIM[k][1], Math.max(LIM[k][0], k === 'goal' ? Math.round(v * 2) / 2 : Math.round(v)));
+    const before = len(mode);
+    settings[k] = v; store.set('pomo3.settings', settings);
+    if(!running && remaining === before) remaining = len(mode);
+    render(); renderStats();
+  });
+  el.addEventListener('change', () => { el.value = settings[k]; });
+});
+['autoBreak', 'autoFocus', 'sound'].forEach(k => {
+  const el = $('#' + k); el.checked = settings[k];
+  el.addEventListener('change', () => { settings[k] = el.checked; store.set('pomo3.settings', settings); });
+});
+const subEl = $('#subjects'); subEl.value = settings.subjects.join(', ');
+subEl.addEventListener('input', () => {
+  const list = [...new Set(subEl.value.split(',').map(x => x.trim().slice(0, 16)).filter(Boolean))].slice(0, 10);
+  settings.subjects = list; store.set('pomo3.settings', settings);
+  if(subject && !list.includes(subject)){ subject = ''; store.set('pomo3.subject', ''); }
+  render();
+});
+subEl.addEventListener('change', () => { subEl.value = settings.subjects.join(', '); });
+
+$('#exportBtn').onclick = () => {
+  const box = $('#dataBox');
+  box.value = JSON.stringify({theme: theme === 'charcoal' ? null : theme, last: subject, days: log});
+  box.select(); try{ navigator.clipboard.writeText(box.value); }catch(e){}
+};
+$('#importBtn').onclick = () => {
+  try{
+    const d = JSON.parse($('#dataBox').value), days = {};
+    if(!d || typeof d.days !== 'object') throw 0;
+    Object.entries(d.days).forEach(([k, arr]) => {
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) return;
+      days[k] = arr.filter(e => e && typeof e.s === 'string' && typeof e.m === 'number' && typeof e.t === 'number').map(e => ({s: e.s.slice(0, 16), m: e.m, t: e.t, f: e.f ? 1 : 0}));
+    });
+    if(!confirm('Replace your saved statistics with the imported data?')) return;
+    log = days; store.set('pomo3.log', log);
+    Object.values(days).flat().forEach(e => { if(!settings.subjects.includes(e.s) && settings.subjects.length < 10) settings.subjects.push(e.s); });
+    if(typeof d.last === 'string' && d.last) subject = d.last.slice(0, 16);
+    if(d.theme === null) theme = 'charcoal'; else if(typeof d.theme === 'string') theme = normTheme(d.theme);
+    store.set('pomo3.settings', settings); store.set('pomo3.subject', subject); store.set('pomo3.theme', theme);
+    subEl.value = settings.subjects.join(', '); applyTheme(); render(); renderStats();
+  }catch(e){ alert('That text is not valid saved data.'); }
+};
+
+/* ---------- events ---------- */
+$('#goBtn').onclick = () => running ? pause() : start();
+$('#resetBtn').onclick = () => setMode(mode);
+$('#skipBtn').onclick = skip;
+$('#preset').onchange = e => {
+  const [f, s] = e.target.value.split('/').map(Number), before = len(mode);
+  settings.focus = f; settings.short = s; store.set('pomo3.settings', settings);
+  $('#focus').value = f; $('#short').value = s;
+  if(!running && remaining === before) remaining = len(mode); else if(!running) remaining = len(mode);
+  render(); renderStats();
+};
+$('#chips').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; subject = b.dataset.s; store.set('pomo3.subject', subject); $('#subjectInput').value = subject; render(); };
+$('#subjectInput').addEventListener('change', e => {
+  const v = e.target.value.trim().slice(0, 16);
+  subject = v; store.set('pomo3.subject', subject);
+  if(v && !settings.subjects.includes(v)){ settings.subjects.push(v); store.set('pomo3.settings', settings); subEl.value = settings.subjects.join(', '); }
+  e.target.value = subject; render();
+});
+$('#subjectInput').addEventListener('keydown', e => { if(e.key === 'Enter') e.target.blur(); });
+$('#hours').onclick = e => { const b = e.target.closest('.gb'); if(b) changeGoal(+b.dataset.d); };
+$('#swatches').onclick = e => { const b = e.target.closest('.sw'); if(!b) return; theme = b.dataset.t; store.set('pomo3.theme', theme); applyTheme(); };
+$('#openSettings').onclick = () => $('#dlg').showModal();
+$('#closeDlg').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if(e.target === $('#dlg')) $('#dlg').close(); });
+$('#clearBtn').onclick = () => { if(confirm('Delete all saved statistics?')){ log = {}; store.set('pomo3.log', log); render(); renderStats(); } };
+document.addEventListener('keydown', e => {
+  if(e.code === 'Space' && !['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !$('#dlg').open){ e.preventDefault(); running ? pause() : start(); }
+});
+document.addEventListener('visibilitychange', tick);
+setInterval(tick, 250);
+
+applyTheme(); render(); renderStats();
+})();
+</script>
+</body>
+</html>
